@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Party Cost Calculator – HaflaRental Dubai</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:    #E63946;
+      --dark:   #1a1a2e;
+      --yellow: #FFD700;
+      --bg:     #f8f9fc;
+      --card:   #ffffff;
+      --border: #e2e8f0;
+      --text:   #1e293b;
+      --muted:  #64748b;
+      --green:  #16a34a;
+      --radius: 14px;
+      --shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--dark);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-icon { width: 38px; height: 38px; background: var(--red); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .logo-text { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.15rem; color: #fff; letter-spacing: -0.3px; }
+    .logo-text span { color: var(--yellow); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .whatsapp-btn {
+      background: #25D366; color: #fff; border: none; padding: 8px 16px; border-radius: 8px;
+      font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.82rem; cursor: pointer;
+      text-decoration: none; display: flex; align-items: center; gap: 6px; transition: background 0.2s;
+    }
+    .whatsapp-btn:hover { background: #1ebe5d; }
+    .reset-header-btn {
+      background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.25);
+      padding: 5px 12px; border-radius: 6px; font-family: 'Inter', sans-serif; font-weight: 600;
+      font-size: 0.78rem; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .reset-header-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
+
+    /* ── TRUST BAR ── */
+    .trust-bar {
+      background: var(--red);
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .trust-item { display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.78rem; font-weight: 600; }
+    .trust-item span { font-size: 1rem; }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 68px;
+      z-index: 99;
+    }
+    .progress-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .progress-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      position: relative;
+      cursor: pointer;
+    }
+    .progress-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      width: 100%;
+      height: 2px;
+      background: var(--border);
+      z-index: -1;
+      transition: background 0.3s;
+    }
+    .progress-step.done:not(:last-child)::after { background: var(--red); }
+    .step-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.3s;
+    }
+    .progress-step.done .step-dot { background: var(--red); border-color: var(--red); color: #fff; font-size: 0.65rem; }
+    .progress-step.active .step-dot { border-color: var(--red); color: var(--red); box-shadow: 0 0 0 3px rgba(230,57,70,0.15); }
+    .step-label { font-size: 0.65rem; font-weight: 600; color: var(--muted); text-align: center; text-transform: uppercase; letter-spacing: 0.3px; display: none; }
+    @media (min-width: 520px) { .step-label { display: block; } }
+    .progress-step.done .step-label, .progress-step.active .step-label { color: var(--red); }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--dark) 0%, #16213e 60%, #0f3460 100%);
+      padding: 40px 24px 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(230,57,70,0.18) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-badge { display: inline-block; background: rgba(255,215,0,0.15); border: 1px solid rgba(255,215,0,0.4); color: var(--yellow); font-size: 0.75rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; margin-bottom: 14px; }
+    .hero h1 { font-family: 'Poppins', sans-serif; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: 8px; }
+    .hero h1 span { color: var(--yellow); }
+    .hero p { color: rgba(255,255,255,0.65); font-size: 0.9rem; max-width: 480px; margin: 0 auto; }
+
+    /* ── LAYOUT ── */
+    .main-wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 120px; display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+    @media (max-width: 820px) { .main-wrap { grid-template-columns: 1fr; padding-bottom: 180px; } }
+
+    /* ── SECTION CARD ── */
+    .section-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden; transition: box-shadow 0.2s; }
+    .section-card:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.1); }
+    .section-header { background: var(--dark); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+    .section-header-left { display: flex; align-items: center; gap: 10px; }
+    .section-header .icon { font-size: 1.1rem; }
+    .section-header h2 { font-family: 'Poppins', sans-serif; font-size: 0.95rem; font-weight: 700; color: #fff; letter-spacing: 0.2px; }
+    .section-badge { background: rgba(255,215,0,0.2); color: var(--yellow); font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+    .section-body { padding: 20px; }
+
+    /* ── FORM ELEMENTS ── */
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .field-row.single { grid-template-columns: 1fr; }
+    .field-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 520px) { .field-row, .field-row.triple { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    select, input[type="number"], input[type="date"], input[type="text"] {
+      border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      font-family: 'Inter', sans-serif; font-size: 0.88rem; color: var(--text);
+      background: #fff; outline: none; transition: border-color 0.2s; width: 100%;
+      appearance: none; -webkit-appearance: none; cursor: pointer;
+    }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+    select:focus, input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(230,57,70,0.1); }
+    input[type="date"] { appearance: auto; -webkit-appearance: auto; }
+
+    /* Checkbox toggle */
+    .check-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .check-group { grid-template-columns: 1fr; } }
+    .check-item { display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 14px; cursor: pointer; transition: border-color 0.2s, background 0.2s; user-select: none; }
+    .check-item:hover { border-color: var(--red); }
+    .check-item.active { border-color: var(--red); background: rgba(230,57,70,0.07); }
+    .check-item input[type="checkbox"] { display: none; }
+    .check-dot { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 5px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+    .check-item.active .check-dot { background: var(--red); border-color: var(--red); }
+    .check-dot::after { content: '✓'; color: #fff; font-size: 11px; font-weight: 700; opacity: 0; }
+    .check-item.active .check-dot::after { opacity: 1; }
+    .check-label { font-size: 0.85rem; font-weight: 500; color: var(--text); line-height: 1.3; }
+    .check-price { font-size: 0.75rem; color: var(--muted); }
+    /* no event-type restrictions */
+
+    /* ── SIDEBAR ── */
+    .sidebar { position: sticky; top: 130px; }
+    .summary-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+    .summary-header { background: var(--red); padding: 16px 20px; text-align: center; }
+    .summary-header h3 { font-family: 'Poppins', sans-serif; font-weight: 800; color: #fff; font-size: 1rem; }
+    .summary-header p { color: rgba(255,255,255,0.8); font-size: 0.78rem; margin-top: 2px; }
+    .summary-body { padding: 16px 20px; }
+    .summary-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 0.85rem; }
+    .summary-row .label { color: var(--muted); font-weight: 500; flex: 1; }
+    .summary-row .amount { font-weight: 700; color: var(--text); white-space: nowrap; }
+    .summary-row .amount.zero { color: #cbd5e1; }
+    .summary-row .sub-items { font-size: 0.72rem; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .summary-label-wrap { flex: 1; }
+
+    .event-info-bar { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.78rem; color: #15803d; display: none; }
+    .event-info-bar.show { display: block; }
+
+    .total-row { background: var(--dark); border-radius: 10px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+    .total-row .t-label { color: rgba(255,255,255,0.7); font-size: 0.85rem; font-weight: 600; }
+    .total-row .t-amount { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--yellow); }
+    .per-guest-row { text-align: center; padding: 8px; font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .per-guest-row strong { color: var(--red); }
+
+    .book-btn { display: block; width: 100%; background: #25D366; color: #fff; border: none; border-radius: 10px; padding: 14px; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; text-align: center; text-decoration: none; margin-top: 14px; transition: background 0.2s, transform 0.1s; }
+    .book-btn:hover { background: #1ebe5d; transform: translateY(-1px); }
+    .book-btn:active { transform: translateY(0); }
+    .call-btn { display: block; width: 100%; background: var(--dark); color: #fff; border: none; border-radius: 10px; padding: 11px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-align: center; text-decoration: none; margin-top: 8px; transition: background 0.2s; }
+    .call-btn:hover { background: #2d2d4e; }
+    .disclaimer { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.5; }
+
+    /* ── MOBILE STICKY ── */
+    .mobile-total { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--dark); padding: 14px 20px; z-index: 200; flex-direction: column; gap: 8px; box-shadow: 0 -4px 20px rgba(0,0,0,0.25); }
+    @media (max-width: 820px) { .mobile-total { display: flex; } }
+    .mobile-total-row { display: flex; justify-content: space-between; align-items: center; }
+    .mobile-total .label { color: rgba(255,255,255,0.7); font-size: 0.85rem; }
+    .mobile-total .amount { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.4rem; color: var(--yellow); }
+    .mobile-book { display: block; background: #25D366; color: #fff; text-align: center; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; font-family: 'Poppins', sans-serif; }
+
+    /* Range */
+    .guest-display { font-size: 1.4rem; font-weight: 800; font-family: 'Poppins', sans-serif; color: var(--red); text-align: center; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--red); height: 6px; cursor: pointer; }
+    .range-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+    /* Info note */
+    .info-note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 0.8rem; color: #92400e; margin-top: 12px; line-height: 1.5; }
+
+    /* Validation */
+    .validation-msg { background: rgba(230,57,70,0.07); border: 1px solid rgba(230,57,70,0.3); border-radius: 8px; padding: 10px 14px; font-size: 0.8rem; color: var(--red); margin-top: 12px; display: none; }
+    .validation-msg.show { display: block; }
+
+    /* Reviews */
+    .reviews-section { background: #f8fafc; border-top: 1px solid var(--border); padding: 14px 20px; }
+    .review-item { display: flex; gap: 10px; margin-bottom: 10px; }
+    .review-item:last-child { margin-bottom: 0; }
+    .review-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--red); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+    .review-text { font-size: 0.78rem; color: var(--text); line-height: 1.4; }
+    .review-stars { color: #f59e0b; font-size: 0.7rem; }
+    .review-name { font-weight: 600; font-size: 0.75rem; color: var(--muted); }
+
+    /* Tooltip */
+    .tooltip-wrap { position: relative; display: inline-block; cursor: help; margin-left: 4px; }
+    .tooltip-wrap .tip { display: none; position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; font-size: 0.72rem; padding: 6px 10px; border-radius: 6px; white-space: nowrap; z-index: 10; }
+    .tooltip-wrap:hover .tip { display: block; }
+
+    /* Duration selector */
+    .duration-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .duration-tab { padding: 8px 16px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s; background: #fff; color: var(--muted); }
+    .duration-tab.active { border-color: var(--red); background: rgba(230,57,70,0.07); color: var(--red); }
+
+    /* Highlight animation */
+    @keyframes pulse-green { 0%,100% { background: #f0fdf4; } 50% { background: #dcfce7; } }
+    .amount-updated { animation: pulse-green 0.5s ease; }
+
+    /* ── RECOMMENDED PACKAGES SECTION ── */
+    .packages-section {
+      max-width: 1100px;
+      margin: 0 auto 60px;
+      padding: 0 16px;
+    }
+    .packages-heading-wrap {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .packages-eyebrow {
+      display: inline-block;
+      background: rgba(230,57,70,0.1);
+      border: 1px solid rgba(230,57,70,0.3);
+      color: var(--red);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+    .packages-heading-wrap h2 {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 800;
+      color: var(--dark);
+      line-height: 1.2;
+    }
+    .packages-heading-wrap h2 span { color: var(--red); }
+    .packages-heading-wrap p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    @media (max-width: 820px) { .packages-grid { grid-template-columns: 1fr; gap: 16px; } }
+
+    .pkg-card {
+      background: var(--card);
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .pkg-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+      border-color: var(--red);
+    }
+    .pkg-card.featured {
+      border-color: var(--red);
+      box-shadow: 0 8px 32px rgba(230,57,70,0.2);
+    }
+    .pkg-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--yellow);
+      color: var(--dark);
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .pkg-header {
+      background: var(--dark);
+      padding: 22px 22px 18px;
+    }
+    .pkg-card.featured .pkg-header { background: var(--red); }
+    .pkg-icon { font-size: 2rem; margin-bottom: 8px; }
+    .pkg-name {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .pkg-duration {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.65);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pkg-body { padding: 20px 22px; flex: 1; }
+    .pkg-features { list-style: none; margin: 0; padding: 0; }
+    .pkg-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text);
+      line-height: 1.45;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .pkg-features li:last-child { border-bottom: none; }
+    .pkg-check {
+      width: 18px;
+      height: 18px;
+      background: #ecfdf5;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 9px;
+      color: var(--green);
+      font-weight: 800;
+    }
+    .pkg-card.featured .pkg-check { background: rgba(230,57,70,0.1); color: var(--red); }
+    .pkg-highlight {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #92400e;
+      font-weight: 500;
+    }
+    .pkg-footer {
+      padding: 18px 22px;
+      border-top: 1px solid var(--border);
+      background: #fafbfc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pkg-price {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--dark);
+    }
+    .pkg-card.featured .pkg-price { color: var(--red); }
+    .pkg-price-label { font-size: 0.7rem; color: var(--muted); font-weight: 500; }
+    .pkg-wa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #25D366;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .pkg-wa-btn:hover { background: #1ebe5d; transform: translateY(-1px); }
+    .pkg-wa-btn:active { transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a href="" class="logo">
+    <div class="logo-icon">🎪</div>
+    <div class="logo-text">Hafla<span>Rental</span></div>
+  </a>
+  <div class="header-right">
+    <a href="https://api.whatsapp.com/send/?phone=971529487887" target="_blank" class="whatsapp-btn">
+      💬 WhatsApp
+    </a>
+  </div>
+</header>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-item"><span>⭐</span> 4.9/5 Rating</div>
+  <div class="trust-item"><span>🎉</span> 500+ Events Done</div>
+  <div class="trust-item"><span>🚚</span> Free Delivery in Dubai</div>
+  <div class="trust-item"><span>🛡️</span> Safe & Insured</div>
+</div>
+
+<!-- PROGRESS STEPS -->
+<div class="progress-bar-wrap">
+  <div class="progress-steps" id="progressSteps">
+    <!-- Dynamically rendered by JS -->
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🧮 Instant Party Cost Estimator</div>
+  <h1>Plan Smarter,<br/><span>Celebrate Bigger!</span></h1>
+  <p>Use the <a href="https://haflarental.com" style="color: #ffffff; font-weight: 700; text-decoration: none;"> Hafla Rental </a> Cost Calculator to customize your event by selecting the services you need. Instantly receive a real-time estimated cost to help you plan your budget. Please note that this is an estimate only and not a final quotation.</p>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-wrap">
+  <div class="left-col">
+
+    <!-- SECTION 1: Basics -->
+    <div class="section-card" id="basics">
+      <div class="section-header">
+        <div class="section-header-left"><span class="icon">🎂</span><h2>Party Basics</h2></div>
+        <button class="reset-header-btn" onclick="resetAll()">🔄 Reset</button>
+      </div>
+      <div class="section-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Event Type</label>
+            <select id="eventType" onchange="calc()">
+              <option value="birthday">Kids Birthday Party</option>
+              <option value="school">School Event</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Location</label>
+            <select id="location" onchange="handleLocationChange()">
+              <option value="">None</option>
+              <option value="home">At Home / Villa</option>
+              <option value="outdoor">Outdoor / Park</option>
+              <option value="hall">Hall / Venue</option>
+              <option value="school">School / Nursery</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Venue Budget Field — shown only when Hall/Venue is selected -->
+        <div id="venueBudgetRow" style="display:none; margin-top:4px; margin-bottom:4px;">
+          <div class="field">
+            <label>🏛️ Venue / Hall Budget (AED)</label>
+            <input type="number" id="venueBudget" min="0" placeholder="Enter your venue/hall rental cost..." oninput="calc()" style="border-color: var(--red);" />
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">💡 This amount will be added to your total estimate.</div>
+          </div>
+        </div>
+
+        <div class="field-row" style="display:none"><div class="field"></div></div>
+
+        <div class="field-row single">
+          <div class="field">
+            <div class="guest-display" id="guestDisplay">20 Guests</div>
+            <input type="range" id="guestCount" min="5" max="200" value="20" oninput="updateGuests(); calc()"/>
+            <div class="range-labels"><span>5</span><span>50</span><span>100</span><span>150</span><span>200</span></div>
+          </div>
+        </div>
+
+        <!-- Guest Breakdown -->
+        <div id="guestBreakdownRow" style="margin-top:14px;">
+          <div style="font-size:0.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">👥 Guest Breakdown</div>
+          <div class="field-row">
+            <div class="field">
+              <label>🧑 Adults</label>
+              <input type="number" id="adultGuests" min="0" value="0" oninput="syncGuestBreakdown('adults')" placeholder="0"/>
+            </div>
+            <div class="field">
+              <label>🧒 Kids</label>
+              <input type="number" id="kidsGuests" min="0" value="0" oninput="syncGuestBreakdown('kids')" placeholder="0"/>
+            </div>
+          </div>
+          <div id="guestBreakdownNote" style="font-size:0.75rem; color:var(--muted); margin-top:6px; display:none;"></div>
+        </div>
+
+
+      </div>
+    </div>
+
+    <!-- SECTION 2: Inflatables -->
+    <div class="section-card" id="inflatables">
+      <div class="section-header">
+        <div class="section-header-left"><span class="icon">🏰</span><h2>Bouncy Castles & Water Slides</h2></div>
+      </div>
+      <div class="section-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Bouncy Castle</label>
+            <select id="bouncy" onchange="calc()">
+              <option value="0">None</option>
+              <option value="650">Standard Castle – AED 650</option>
+              <option value="800">Large Combo Castle – AED 800</option>
+              <option value="1000">Premium Big Combo – AED 1,000</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Water Slide</label>
+            <select id="waterslide" onchange="calc()">
+              <option value="0">None</option>
+              <option value="550">Small Water Slide – AED 550</option>
+              <option value="750">Medium Water Slide – AED 750</option>
+              <option value="950">Large Water Slide – AED 950</option>
+              <option value="1100">Mega Water Slide – AED 1,100</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: Decoration -->
+    <div class="section-card" id="decoration">
+      <div class="section-header">
+        <div class="section-header-left"><span class="icon">🎈</span><h2>Balloon & Birthday Decoration</h2></div>
+      </div>
+      <div class="section-body">
+        <div class="field-row single">
+          <div class="field">
+            <label>Decoration Package</label>
+            <select id="decorationType" onchange="calc()">
+              <option value="0">No Decoration</option>
+              <option value="600">Simple Decoration (Balloons, backdrops, Basic Setup) – AED 600</option>
+              <option value="950">Themed Decoration (Premium Backdrops, Cutouts, Full Setup) – AED 950</option>
+            </select>
+          </div>
+        </div>
+        <!-- Theme input shown when themed is selected -->
+        <div id="themeInput" style="display:none; margin-top:12px;">
+          <div class="field">
+            <label>Party Theme (e.g. Unicorn, Spiderman, Frozen)</label>
+            <input type="text" id="partyTheme" placeholder="Enter your theme..." oninput="calc()" />
+          </div>
+        </div>
+        <div class="info-note" id="decorNote" style="display:none">
+          📦 Includes balloon arrangements, backdrops, and all decoration elements. Setup & takedown by our team.
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: Entertainment -->
+    <div class="section-card" id="entertainment">
+      <div class="section-header">
+        <div class="section-header-left"><span class="icon">🎪</span><h2>Entertainment & Activities</h2></div>
+      </div>
+      <div class="section-body" id="entertainmentBody">
+        <div class="check-group" id="entertainmentGroup">
+          <label class="check-item" onclick="toggleCheck(this, 'facePainting')">
+            <input type="checkbox" id="facePainting"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Face Painting</div><div class="check-price">Kids+Adults · 2-hours show</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'magician')">
+            <input type="checkbox" id="magician"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Magician Show</div><div class="check-price">AED 600 · 30-min show</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'mascot')">
+            <input type="checkbox" id="mascot"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Mascot Appearance</div><div class="check-price">6ft: AED 650 · 8ft: AED 850</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'bubbleShow')">
+            <input type="checkbox" id="bubbleShow"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Bubble Show</div><div class="check-price">AED 850 · 30-min show</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'balloonBending')">
+            <input type="checkbox" id="balloonBending"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Balloon Bending</div><div class="check-price">AED 450 · 2hrs · up to 40 kids</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'artsAndCrafts')">
+            <input type="checkbox" id="artsAndCrafts"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Arts & Crafts Activity</div><div class="check-price">AED 1,100 · 2hrs · up to 15 kids</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'fireShow')">
+            <input type="checkbox" id="fireShow"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Fire Show / Fire Tricks</div><div class="check-price">AED 1,300 · 2 sets</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'dj')">
+            <input type="checkbox" id="dj"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">DJ & Sound System</div><div class="check-price">AED 1,500 · 3hrs</div></div>
+          </label>
+        </div>
+
+        <div id="facePaintingOption" style="display:none; margin-top:12px;">
+          <div class="field">
+            <label>Face Painting — Who's Getting Painted?</label>
+            <select id="facePaintingType" onchange="calc()">
+              <option value="450">Kids Only – AED 450</option>
+              <option value="600">Adults & Kids – AED 600</option>
+            </select>
+          </div>
+        </div>
+        <div id="mascotOption" style="display:none; margin-top:12px;">
+          <div class="field">
+            <label>Mascot Size</label>
+            <select id="mascotSize" onchange="calc()">
+              <option value="650">Normal Size (6ft) – AED 650</option>
+              <option value="850">Large Size (8ft) – AED 850</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SECTION 5: Fun Food -->
+    <div class="section-card" id="food">
+      <div class="section-header">
+        <div class="section-header-left"><span class="icon">🍭</span><h2>Fun Food Machines</h2></div>
+      </div>
+      <div class="section-body">
+        <div class="check-group">
+          <label class="check-item" onclick="toggleCheck(this, 'cottonCandy')">
+            <input type="checkbox" id="cottonCandy"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Cotton Candy Machine</div><div class="check-price">AED 500 · 50 servings</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'popcorn')">
+            <input type="checkbox" id="popcorn"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Popcorn Machine</div><div class="check-price">AED 600 · 50 servings</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'iceCream')">
+            <input type="checkbox" id="iceCream"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Ice Cream Machine</div><div class="check-price">AED 950 · 40 servings · 3 flavours</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'chocoFountain')">
+            <input type="checkbox" id="chocoFountain"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Chocolate Fountain</div><div class="check-price">AED 950 · 40 servings</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'potatoSpiral')">
+            <input type="checkbox" id="potatoSpiral"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Potato Spiral</div><div class="check-price">AED 600 · 35 servings</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'nuggetsFries')">
+            <input type="checkbox" id="nuggetsFries"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Nuggets & Fries</div><div class="check-price">AED 750 · 25+25 servings</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'pancake')">
+            <input type="checkbox" id="pancake"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Pancake Making</div><div class="check-price">AED 850 · 25 servings</div></div>
+          </label>
+          <label class="check-item" onclick="toggleCheck(this, 'sweetCorn')">
+            <input type="checkbox" id="sweetCorn"/>
+            <div class="check-dot"></div>
+            <div><div class="check-label">Sweet Corn Machine</div><div class="check-price">AED 600 · 30 servings</div></div>
+          </label>
+        </div>
+        <div class="info-note" style="margin-top:12px;">
+          ℹ️ All machines include 1 attendant for 2 hours. Transport included for nearby Dubai areas.
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: Furniture -->
+    <div class="section-card" id="furniture">
+      <div class="section-header">
+        <div class="section-header-left"><span class="icon">🪑</span><h2>Tables & Chairs Rental</h2></div>
+      </div>
+      <div class="section-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Adult Chair Type</label>
+            <select id="adultChairType" onchange="calc()">
+              <option value="0">None</option>
+              <option value="15">Chiavari Chairs – AED 15/chair</option>
+              <option value="12">Banquet Chairs – AED 12/chair</option>
+              <option value="10">White Plastic Chairs – AED 10/chair</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Number of Adult Chairs</label>
+            <input type="number" id="adultChairs" min="0" max="500" value="0" oninput="calc()"/>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Kids Chairs + Tables Package</label>
+            <select id="kidsPackage" onchange="calc()">
+              <option value="0">None</option>
+              <option value="320">15 Kids Chairs + 3 Tables (with covers) – AED 320</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Kids Package Qty</label>
+            <input type="number" id="kidsPackageQty" min="0" max="10" value="0" oninput="calc()"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end left-col -->
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="summary-card">
+      <div class="summary-header">
+        <h3>🎉 Your Cost Estimate</h3>
+        <p>Live calculation · in AED</p>
+      </div>
+      <div class="summary-body">
+
+        <!-- Cost Rows -->
+        <div class="summary-row" id="row-venue"><span class="label">🏛️ Venue / Hall</span><span class="amount zero">—</span></div>
+        <div class="summary-row" id="row-bouncy"><span class="label">Bouncy Castle</span><span class="amount zero">—</span></div>
+        <div class="summary-row" id="row-waterslide"><span class="label">Water Slide</span><span class="amount zero">—</span></div>
+        <div class="summary-row" id="row-decoration"><div class="summary-label-wrap"><span class="label">Decoration</span><div class="sub-items" id="decorSubItems"></div></div><span class="amount zero">—</span></div>
+        <div class="summary-row" id="row-entertainment"><div class="summary-label-wrap"><span class="label">Entertainment</span><div class="sub-items" id="entSubItems"></div></div><span class="amount zero">—</span></div>
+        <div class="summary-row" id="row-food"><div class="summary-label-wrap"><span class="label">Fun Food</span><div class="sub-items" id="foodSubItems"></div></div><span class="amount zero">—</span></div>
+        <div class="summary-row" id="row-furniture"><span class="label">Tables & Chairs</span><span class="amount zero">—</span></div>
+
+        <div class="total-row">
+          <span class="t-label">Estimated Total</span>
+          <span class="t-amount" id="totalDisplay">AED 0</span>
+        </div>
+        <div class="per-guest-row" id="perGuestDisplay"></div>
+
+        <a id="whatsappLink" href="https://api.whatsapp.com/send/?phone=971529487887&text=Hi%20HaflaRental!" target="_blank" class="book-btn">
+          💬 Book via WhatsApp
+        </a>
+        <a href="tel:+971529487887" class="call-btn">📞 Call Us: +971 52 948 7887</a>
+        <p class="disclaimer">Estimates based on standard rates. Final quote confirmed after event details discussion. Transport charges may apply outside Dubai.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ RECOMMENDED PACKAGES ══ -->
+<section class="packages-section">
+  <div class="packages-heading-wrap">
+    <div class="packages-eyebrow">🎁 Curated for You</div>
+    <h2>Recommended Party Packages by <span>Hafla Rental</span></h2>
+    <p>Being a reputated <strong><a href="https://dubai-events-planner.onrender.com">Kids Party Planners</a></strong> in Dubai and Sharjah, we're showcasing our 3 best-selling celebration packages based on what parents book most often. Pick & book instantly via WhatsApp.</p>
+  </div>
+
+  <div class="packages-grid">
+
+    <!-- PACKAGE 1 – Premium (Decoration + Clown) -->
+    <div class="pkg-card featured">
+      <div class="pkg-badge">⭐ Most Popular</div>
+      <div class="pkg-header">
+        <div class="pkg-icon">🎨</div>
+        <div class="pkg-name">Premium Party Magic Package</div>
+        <div class="pkg-duration">👥 2 Staff &nbsp;·&nbsp; ⏱ 2 Hours</div>
+      </div>
+      <div class="pkg-body">
+        <ul class="pkg-features">
+          <li><span class="pkg-check">✓</span>Lady in Clown Dress — full party hosting</li>
+          <li><span class="pkg-check">✓</span>5 Organized Games for Kids</li>
+          <li><span class="pkg-check">✓</span>Face Painting for kids</li>
+          <li><span class="pkg-check">✓</span>Balloon Bending for younger kids</li>
+          <li><span class="pkg-check">✓</span>Party Hosting &amp; Dancing</li>
+          <li><span class="pkg-check">✓</span>Speaker + Mic included</li>
+          <li><span class="pkg-check">✓</span>Theme Balloon Decoration — 3 Cake Tables + Printed Backdrop</li>
+          <li><span class="pkg-check">✓</span>Balloon Arch around Backdrop</li>
+          <li><span class="pkg-check">✓</span>25 Balloon Bunches for Walls</li>
+        </ul>
+        <div class="pkg-highlight">🎈 Full décor setup included — venue transformed!</div>
+      </div>
+      <div class="pkg-footer">
+        <div>
+          <div class="pkg-price">AED 1,750</div>
+          <div class="pkg-price-label">All inclusive</div>
+        </div>
+        <a class="pkg-wa-btn" target="_blank"
+           href="https://api.whatsapp.com/send/?phone=971529487887&text=Hi%20HaflaRental!%20%F0%9F%91%8B%20I%20want%20to%20book%20the%20*Decoration%20%2B%20Clown%20Entertainment%20Package*%20(AED%201%2C750).%20Please%20confirm%20availability.%20Thank%20you!">
+          💬 Get This Package
+        </a>
+      </div>
+    </div>
+
+    <!-- PACKAGE 2 – Mascot + Clown -->
+    <div class="pkg-card">
+      <div class="pkg-header">
+        <div class="pkg-icon">🦸</div>
+        <div class="pkg-name">Kids Fantasy Fun Package</div>
+        <div class="pkg-duration">👥 2 Staff &nbsp;·&nbsp; ⏱ 2 Hours</div>
+      </div>
+      <div class="pkg-body">
+        <ul class="pkg-features">
+          <li><span class="pkg-check">✓</span>Lady in Clown Dress — full party hosting</li>
+          <li><span class="pkg-check">✓</span>5 Organized Games for Kids</li>
+          <li><span class="pkg-check">✓</span>Face Painting for kids</li>
+          <li><span class="pkg-check">✓</span>Balloon Bending for younger kids</li>
+          <li><span class="pkg-check">✓</span>Party Hosting &amp; Dancing</li>
+          <li><span class="pkg-check">✓</span>Speaker + Mic included</li>
+          <li><span class="pkg-check">✓</span>Cartoon Mascot (person inside) — 2 sets of 20 min each</li>
+        </ul>
+        <div class="pkg-highlight">🦸 Kids go crazy for the mascot — unforgettable moments!</div>
+      </div>
+      <div class="pkg-footer">
+        <div>
+          <div class="pkg-price">AED 1,250</div>
+          <div class="pkg-price-label">All inclusive</div>
+        </div>
+        <a class="pkg-wa-btn" target="_blank"
+           href="https://api.whatsapp.com/send/?phone=971529487887&text=Hi%20HaflaRental!%20%F0%9F%91%8B%20I%20want%20to%20book%20the%20*Clown%20%2B%20Cartoon%20Mascot%20Bundle*%20(AED%201%2C250).%20Please%20confirm%20availability.%20Thank%20you!">
+          💬 Get This Package
+        </a>
+      </div>
+    </div>
+
+    <!-- PACKAGE 3 – Cotton Candy + Clown -->
+    <div class="pkg-card">
+      <div class="pkg-header">
+        <div class="pkg-icon">🍭</div>
+        <div class="pkg-name">Sweet Fun Party Package</div>
+        <div class="pkg-duration">👥 2 Staff &nbsp;·&nbsp; ⏱ 2 Hours</div>
+      </div>
+      <div class="pkg-body">
+        <ul class="pkg-features">
+          <li><span class="pkg-check">✓</span>Lady in Clown Dress — full party hosting</li>
+          <li><span class="pkg-check">✓</span>5 Organized Games for Kids</li>
+          <li><span class="pkg-check">✓</span>Face Painting for kids</li>
+          <li><span class="pkg-check">✓</span>Balloon Bending for younger kids</li>
+          <li><span class="pkg-check">✓</span>Party Hosting &amp; Dancing</li>
+          <li><span class="pkg-check">✓</span>Speaker + Mic included</li>
+          <li><span class="pkg-check">✓</span>Cotton Candy Machine + Attendant (50 servings)</li>
+        </ul>
+        <div class="pkg-highlight">🍬 Sweet treat for every kid — 50 servings over 2 hours!</div>
+      </div>
+      <div class="pkg-footer">
+        <div>
+          <div class="pkg-price">AED 1,050</div>
+          <div class="pkg-price-label">All inclusive</div>
+        </div>
+        <a class="pkg-wa-btn" target="_blank"
+           href="https://api.whatsapp.com/send/?phone=971529487887&text=Hi%20HaflaRental!%20%F0%9F%91%8B%20I%20want%20to%20book%20the%20*Clown%20%2B%20Cotton%20Candy%20Machine%20Package*%20(AED%201%2C050).%20Please%20confirm%20availability.%20Thank%20you!">
+          💬 Get This Package
+        </a>
+      </div>
+    </div>
+
+  </div><!-- end packages-grid -->
+</section>
+
+<!-- MOBILE STICKY -->
+<div class="mobile-total">
+  <div class="mobile-total-row">
+    <span class="label">Estimated Total</span>
+    <span class="amount" id="mobileTotalDisplay">AED 0</span>
+  </div>
+  <a id="mobileWhatsappLink" href="https://api.whatsapp.com/send/?phone=971529487887" target="_blank" class="mobile-book">
+    💬 Book via WhatsApp
+  </a>
+</div>
+
+<script>
+  // Set today's min date removed - no date field anymore
+
+  function updateGuests() {
+    const v = parseInt(document.getElementById('guestCount').value) || 20;
+    document.getElementById('guestDisplay').textContent = v + ' Guests';
+    // Reset breakdown when slider moves
+    document.getElementById('adultGuests').value = 0;
+    document.getElementById('kidsGuests').value = 0;
+    document.getElementById('guestBreakdownNote').style.display = 'none';
+  }
+
+  function syncGuestBreakdown(changed) {
+    const adults = parseInt(document.getElementById('adultGuests').value) || 0;
+    const kids = parseInt(document.getElementById('kidsGuests').value) || 0;
+    const total = adults + kids;
+    if (total > 0) {
+      // Update slider to match breakdown total (cap at 200)
+      const capped = Math.min(total, 200);
+      document.getElementById('guestCount').value = capped;
+      document.getElementById('guestDisplay').textContent = capped + ' Guests';
+      const noteEl = document.getElementById('guestBreakdownNote');
+      noteEl.style.display = 'block';
+      noteEl.textContent = `Total: ${total} guests (${adults} adults · ${kids} kids)`;
+    }
+    calc();
+  }
+
+  function handleLocationChange() {
+    const val = document.getElementById('location').value;
+    const venueRow = document.getElementById('venueBudgetRow');
+    if (val === 'hall') {
+      venueRow.style.display = 'block';
+      document.getElementById('venueBudget').focus();
+    } else {
+      venueRow.style.display = 'none';
+      document.getElementById('venueBudget').value = '';
+    }
+    calc();
+  }
+
+  function toggleCheck(label, id) {
+    const cb = document.getElementById(id);
+    cb.checked = !cb.checked;
+    label.classList.toggle('active', cb.checked);
+    if (id === 'facePainting') document.getElementById('facePaintingOption').style.display = cb.checked ? 'block' : 'none';
+    if (id === 'mascot') document.getElementById('mascotOption').style.display = cb.checked ? 'block' : 'none';
+    calc();
+  }
+
+  function setRow(id, val, subText) {
+    const row = document.getElementById('row-' + id);
+    const amountEl = row.querySelector('.amount');
+    if (val > 0) {
+      amountEl.textContent = 'AED ' + val.toLocaleString();
+      amountEl.classList.remove('zero');
+      amountEl.classList.add('amount-updated');
+      setTimeout(() => amountEl.classList.remove('amount-updated'), 600);
+    } else {
+      amountEl.textContent = '—';
+      amountEl.classList.add('zero');
+    }
+    const subEl = document.getElementById(id + 'SubItems');
+    if (subEl && subText) subEl.textContent = subText;
+    else if (subEl) subEl.textContent = '';
+  }
+
+  function scrollToSection(id) {
+    document.getElementById(id).scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function resetAll() {
+    if (!confirm('Reset all selections?')) return;
+    document.getElementById('eventType').value = 'birthday';
+    document.getElementById('location').value = '';
+    document.getElementById('venueBudgetRow').style.display = 'none';
+    document.getElementById('venueBudget').value = '';
+    document.getElementById('adultGuests').value = 0;
+    document.getElementById('kidsGuests').value = 0;
+    document.getElementById('guestBreakdownNote').style.display = 'none';
+    document.getElementById('bouncy').value = '0';
+    document.getElementById('waterslide').value = '0';
+    document.getElementById('decorationType').value = '0';
+    document.getElementById('adultChairType').value = '0';
+    document.getElementById('adultChairs').value = '0';
+    document.getElementById('kidsPackage').value = '0';
+    document.getElementById('kidsPackageQty').value = '0';
+    document.getElementById('guestCount').value = '20';
+    document.getElementById('partyTheme').value = '';
+    const checks = ['facePainting','magician','mascot','bubbleShow','balloonBending','artsAndCrafts','fireShow','dj','cottonCandy','popcorn','iceCream','chocoFountain','potatoSpiral','nuggetsFries','pancake','sweetCorn'];
+    checks.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.checked = false; el.closest('.check-item').classList.remove('active'); }
+    });
+    document.getElementById('facePaintingOption').style.display = 'none';
+    document.getElementById('mascotOption').style.display = 'none';
+    document.getElementById('themeInput').style.display = 'none';
+    updateGuests();
+    calc();
+  }
+
+  function calc() {
+    const guests = parseInt(document.getElementById('guestCount').value) || 20;
+    const locationVal = document.getElementById('location').value;
+
+    // Venue/Hall Budget
+    const venueCost = locationVal === 'hall' ? (parseInt(document.getElementById('venueBudget').value) || 0) : 0;
+
+    // Bouncy
+    const bouncyCost = parseInt(document.getElementById('bouncy').value) || 0;
+
+    // Water
+    const waterCost = parseInt(document.getElementById('waterslide').value) || 0;
+
+    // Decoration
+    const decorVal = parseInt(document.getElementById('decorationType').value) || 0;
+    document.getElementById('decorNote').style.display = decorVal > 0 ? 'block' : 'none';
+    const themeDiv = document.getElementById('themeInput');
+    themeDiv.style.display = decorVal === 950 ? 'block' : 'none';
+    const theme = document.getElementById('partyTheme').value.trim();
+    const decorSub = decorVal > 0 ? (theme ? `Theme: ${theme}` : '') : '';
+
+    // Entertainment
+    let entCost = 0;
+    const entItems = [];
+    if (document.getElementById('facePainting').checked) { const v = parseInt(document.getElementById('facePaintingType').value)||450; entCost += v; entItems.push(`Face Painting`); }
+    if (document.getElementById('magician').checked) { entCost += 600; entItems.push('Magician'); }
+    if (document.getElementById('mascot').checked) { const v = parseInt(document.getElementById('mascotSize').value)||650; entCost += v; entItems.push('Mascot'); }
+    if (document.getElementById('bubbleShow').checked) { entCost += 850; entItems.push('Bubble Show'); }
+    if (document.getElementById('balloonBending').checked) { entCost += 450; entItems.push('Balloon Bending'); }
+    if (document.getElementById('artsAndCrafts').checked) { entCost += 1100; entItems.push('Arts & Crafts'); }
+    if (document.getElementById('fireShow').checked) { entCost += 1300; entItems.push('Fire Show'); }
+    if (document.getElementById('dj').checked) { entCost += 1500; entItems.push('DJ & Sound'); }
+
+    // Food
+    let foodCost = 0;
+    const foodItems = [];
+    if (document.getElementById('cottonCandy').checked) { foodCost += 500; foodItems.push('Cotton Candy'); }
+    if (document.getElementById('popcorn').checked) { foodCost += 600; foodItems.push('Popcorn'); }
+    if (document.getElementById('iceCream').checked) { foodCost += 950; foodItems.push('Ice Cream'); }
+    if (document.getElementById('chocoFountain').checked) { foodCost += 950; foodItems.push('Choco Fountain'); }
+    if (document.getElementById('potatoSpiral').checked) { foodCost += 600; foodItems.push('Potato Spiral'); }
+    if (document.getElementById('nuggetsFries').checked) { foodCost += 750; foodItems.push('Nuggets & Fries'); }
+    if (document.getElementById('pancake').checked) { foodCost += 850; foodItems.push('Pancake'); }
+    if (document.getElementById('sweetCorn').checked) { foodCost += 600; foodItems.push('Sweet Corn'); }
+
+    // Furniture
+    const adultChairPrice = parseInt(document.getElementById('adultChairType').value) || 0;
+    const adultChairQty = parseInt(document.getElementById('adultChairs').value) || 0;
+    const kidsPackagePrice = parseInt(document.getElementById('kidsPackage').value) || 0;
+    const kidsPackageQty = parseInt(document.getElementById('kidsPackageQty').value) || 0;
+    const furnitureCost = (adultChairPrice * adultChairQty) + (kidsPackagePrice * kidsPackageQty);
+
+    const total = bouncyCost + waterCost + decorVal + entCost + foodCost + furnitureCost + venueCost;
+
+    // Update rows
+    setRow('bouncy', bouncyCost);
+    setRow('waterslide', waterCost);
+    setRow('decoration', decorVal, decorSub);
+    setRow('entertainment', entCost, entItems.join(', '));
+    setRow('food', foodCost, foodItems.join(', '));
+    setRow('furniture', furnitureCost);
+    setRow('venue', venueCost);
+
+    document.getElementById('totalDisplay').textContent = 'AED ' + total.toLocaleString();
+    document.getElementById('mobileTotalDisplay').textContent = 'AED ' + total.toLocaleString();
+    const perGuest = guests > 0 && total > 0 ? Math.round(total / guests) : 0;
+    document.getElementById('perGuestDisplay').innerHTML = total > 0 ? `Approx. <strong>AED ${perGuest}</strong> per guest` : '';
+
+    // ── DYNAMIC PROGRESS BAR ──
+    // Only show steps for sections where user has selected something OR section is "Basics" (always shown)
+    const allSections = [
+      { label: 'Basics',   id: 'basics',         done: true },
+      { label: 'Venue',    id: 'basics',          done: locationVal !== '' },
+      { label: 'Rides',    id: 'inflatables',     done: bouncyCost > 0 || waterCost > 0 },
+      { label: 'Decor',    id: 'decoration',      done: decorVal > 0 },
+      { label: 'Fun',      id: 'entertainment',   done: entCost > 0 },
+      { label: 'Food',     id: 'food',            done: foodCost > 0 },
+      { label: 'Seating',  id: 'furniture',       done: furnitureCost > 0 },
+    ];
+
+    // Always show all 7 steps — each ticks individually once that section has a selection
+    const stepsToShow = allSections;
+
+    const container = document.getElementById('progressSteps');
+    container.innerHTML = '';
+    stepsToShow.forEach((s, i) => {
+      const div = document.createElement('div');
+      div.className = 'progress-step' + (s.done ? ' done' : (i === stepsToShow.findIndex(x => !x.done) ? ' active' : ''));
+      div.onclick = () => scrollToSection(s.id);
+      div.innerHTML = `<div class="step-dot">${s.done ? '✓' : (i + 1)}</div><div class="step-label">${s.label}</div>`;
+      container.appendChild(div);
+    });
+
+    // Build WhatsApp message
+    const eventType = document.getElementById('eventType').options[document.getElementById('eventType').selectedIndex].text;
+    const location = document.getElementById('location').options[document.getElementById('location').selectedIndex].text;
+    const adults = parseInt(document.getElementById('adultGuests').value) || 0;
+    const kids = parseInt(document.getElementById('kidsGuests').value) || 0;
+    const hasBreakdown = (adults + kids) > 0;
+
+    let msg = 'Hi HaflaRental! 👋 I used your Party Calculator.\n\n';
+    msg += `🎉 Event: ${eventType}\n`;
+    if (locationVal) msg += `📍 Location: ${location}\n`;
+    if (locationVal === 'hall' && venueCost > 0) msg += `🏛️ Venue Budget: AED ${venueCost}\n`;
+    msg += `👥 Guests: ${guests}`;
+    if (hasBreakdown) msg += ` (${adults} Adults · ${kids} Kids)`;
+    msg += '\n\n';
+    if (theme) msg += `🎨 Theme: ${theme}\n`;
+    if (bouncyCost) msg += `🏰 Bouncy Castle: AED ${bouncyCost}\n`;
+    if (waterCost) msg += `💦 Water Slide: AED ${waterCost}\n`;
+    if (decorVal) msg += `🎈 Decoration: AED ${decorVal}\n`;
+    if (entCost) msg += `🎪 Entertainment (${entItems.join(', ')}): AED ${entCost}\n`;
+    if (foodCost) msg += `🍭 Fun Food (${foodItems.join(', ')}): AED ${foodCost}\n`;
+    if (furnitureCost) msg += `🪑 Tables & Chairs: AED ${furnitureCost}\n`;
+    msg += `\n💰 Total Estimate: AED ${total}\n\nPlease confirm and share a final quote. Thank you!`;
+
+    const encoded = encodeURIComponent(msg);
+    const link = 'https://api.whatsapp.com/send/?phone=971529487887&text=' + encoded;
+    document.getElementById('whatsappLink').href = link;
+    document.getElementById('mobileWhatsappLink').href = link;
+  }
+
+  // Init
+  updateGuests();
+  calc();
+</script>
+</body>
+</html>
